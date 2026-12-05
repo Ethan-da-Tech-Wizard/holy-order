@@ -30,8 +30,8 @@ def focus_existing(runtime):
         windows = json.loads(subprocess.check_output(["hyprctl", "-j", "clients"], text=True, timeout=3))
         for window in windows:
             if window.get("pid") == state.get("game_pid"):
-                address = window["address"]
-                if all(c in "0123456789abcdefx" for c in address):
+                address = window.get("address", "")
+                if isinstance(address, str) and address and all(c in "0123456789abcdefx" for c in address):
                     subprocess.run(["hyprctl", "dispatch", 'hl.dsp.focus({window="address:' + address + '"})'],
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3)
     except (OSError, ValueError, subprocess.SubprocessError):
@@ -106,5 +106,5 @@ if __name__ == "__main__":
     except (OSError, RuntimeError, subprocess.SubprocessError) as error:
         print(str(error), file=sys.stderr)
         if shutil.which("zenity"):
-            subprocess.run(["zenity", "--error", "--title=Holy Order", "--no-markup", "--text=" + str(error)])
+            subprocess.run(["zenity", "--error", "--title=Holy Order", "--no-markup", "--text=" + str(error)], timeout=30)
         raise SystemExit(1)

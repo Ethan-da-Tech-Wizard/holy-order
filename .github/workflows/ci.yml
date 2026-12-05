@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Launcher tests & project integrity (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Compile-check Python scripts
+        run: python3 -B -m py_compile launch-holy-order.py assets/make_audio.py tests/launcher_test.py
+      - name: Run launcher unit tests
+        run: python3 -B -m unittest discover -s tests -p "*_test.py" -v
+      - name: Verify required Godot scenes and scripts exist
+        run: |
+          for f in \
+            project.godot \
+            scenes/menu.tscn \
+            scenes/main.tscn \
+            scenes/ardennes.tscn \
+            scenes/omaha.tscn \
+            scripts/menu.gd \
+            scripts/game.gd \
+            scripts/ardennes/battle.gd \
+            scripts/omaha/battle.gd; do
+            test -f "$f" || { echo "Missing required file: $f"; exit 1; }
+          done
+          echo "All 9 core Godot project files verified."

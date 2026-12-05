@@ -70,6 +70,33 @@ class LauncherTest(unittest.TestCase):
                 focus.assert_called_once_with(folder)
                 start.assert_not_called()
 
+    # Test 4: Verify focus_existing rejects non-hex window addresses
+    def test_focus_existing_rejects_malformed_address(self):
+        folder = self.runtime / "main"
+        folder.mkdir(parents=True)
+        (folder / "process.json").write_text('{"game_pid": 4242}\n')
+        clients_json = '[{"pid": 4242, "address": "0x123; rm -rf /"}, {"pid": 4242, "address": ""}]'
+        with patch.object(launcher.shutil, "which", return_value="/usr/bin/hyprctl"), \
+             patch.object(launcher.subprocess, "check_output", return_value=clients_json), \
+             patch.object(launcher.subprocess, "run") as run_mock:
+            launcher.focus_existing(folder)
+            run_mock.assert_not_called()
+
+    # Test 5: Verify focus_existing dispatches focus for valid hex addresses
+    def test_focus_existing_dispatches_valid_hex_address(self):
+        folder = self.runtime / "main"
+        folder.mkdir(parents=True)
+        (folder / "process.json").write_text('{"game_pid": 4242}\n')
+        clients_json = '[{"pid": 4242, "address": "0x55a1b2c3"}]'
+        with patch.object(launcher.shutil, "which", return_value="/usr/bin/hyprctl"), \
+             patch.object(launcher.subprocess, "check_output", return_value=clients_json), \
+             patch.object(launcher.subprocess, "run") as run_mock:
+            launcher.focus_existing(folder)
+            run_mock.assert_called_once()
+            cmd = run_mock.call_args.args[0]
+            self.assertEqual(cmd[0:2], ["hyprctl", "dispatch"])
+            self.assertIn("0x55a1b2c3", cmd[2])
+
 
 if __name__ == "__main__":
     unittest.main()

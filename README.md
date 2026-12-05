@@ -7,6 +7,8 @@
 
 # Holy Order
 
+[![CI](https://github.com/Ethan-da-Tech-Wizard/holy-order/actions/workflows/ci.yml/badge.svg)](https://github.com/Ethan-da-Tech-Wizard/holy-order/actions/workflows/ci.yml)
+
 A Godot game prototype following a displaced knight through desert, winter-convoy, and Omaha-inspired combat scenarios.
 
 **Status:** Playable game prototype  
@@ -41,10 +43,21 @@ godot --path . --editor
 | [tests/](tests/) | Automated checks and test fixtures (45 tracked entries). |
 | [tools/](tools/) | Developer utilities and supporting automation (1 tracked entries). |
 
+## Verification
+
+Run the launcher unit tests and syntax checks locally (Python 3.9+, standard library only):
+
+```sh
+python3 -B -m py_compile launch-holy-order.py assets/make_audio.py tests/launcher_test.py
+python3 -B -m unittest discover -s tests -p "*_test.py" -v
+```
+
+![Launcher verification and test suite output](assets/real-cli-proof.png)
+
 ## Scope and current limits
 
 Use the Godot version declared in project.godot. Audio has a local generator, Poly Haven texture credits are recorded, and DejaVu font notices are included. Scenario scale and performance figures in historical reviews are not a new benchmark.
 
-## License
+## Security & License
 
-Original project code retains **MIT** terms in [LICENSE](LICENSE). Third-party libraries, media, data, models, and tools retain their own terms. See the [license review](docs/LICENSE_REVIEW.md) and [dependency inventory](docs/DEPENDENCIES.csv).
+See [SECURITY.md](SECURITY.md) for vulnerability reporting and security scope. Original project code retains **MIT** terms in [LICENSE](LICENSE). Third-party libraries, media, data, models, and tools retain their own terms. See the [license review](docs/LICENSE_REVIEW.md) and [dependency inventory](docs/DEPENDENCIES.csv).
